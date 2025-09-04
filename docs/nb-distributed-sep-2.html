@@ -141,7 +141,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <ul class="collapse">
   <li><a href="#what-happened-here" id="toc-what-happened-here" class="nav-link" data-scroll-target="#what-happened-here">What happened here?</a></li>
   </ul></li>
-  <li><a href="#gather-operation" id="toc-gather-operation" class="nav-link" data-scroll-target="#gather-operation">Gather operation</a></li>
+  <li><a href="#gather-operation" id="toc-gather-operation" class="nav-link" data-scroll-target="#gather-operation">Gather operation</a>
+  <ul class="collapse">
+  <li><a href="#what-happened-here-1" id="toc-what-happened-here-1" class="nav-link" data-scroll-target="#what-happened-here-1">What happened here?</a></li>
+  </ul></li>
   </ul></li>
   </ul>
 <div class="quarto-alternate-formats"><h2>Other Formats</h2><ul><li><a href="nb-distributed-sep-2.pdf"><i class="bi bi-file-pdf"></i>PDF</a></li></ul></div></nav>
@@ -2131,7 +2134,15 @@ Available commands:
 </script>
 </div>
 </div>
-<p>What happened here? - Ranks 0 has data -&gt; [0,1,2] - Rank 1 has data -&gt; [1,2,3] - We need to define a tensor placeholder called tensor list and now after all_gather operation both the gpus/ranks/processes have the same tensor_list which contains the required data - Caveat-&gt; We may need to define the output placeholder (zeros or empty) first before calling the all_gather operation - This operation will take time since it needs to collect data from all the GPUs, concatenate and then spread it across all the gpus</p>
+<section id="what-happened-here-1" class="level3">
+<h3 class="anchored" data-anchor-id="what-happened-here-1">What happened here?</h3>
+<ul>
+<li>Ranks 0 has data -&gt; [0,1,2]</li>
+<li>Rank 1 has data -&gt; [1,2,3]</li>
+<li>We need to define a tensor placeholder called tensor list and now after all_gather operation both the gpus/ranks/processes have the same tensor_list which contains the required data</li>
+<li>Caveat-&gt; We may need to define the output placeholder (zeros or empty) first before calling the all_gather operation</li>
+<li>This operation will take time since it needs to collect data from all the GPUs, concatenate and then spread it across all the gpus</li>
+</ul>
 <div id="cell-46" class="cell" data-scrolled="true" data-execution_count="31">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="op">%</span>dist_shutdown</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="cell-output cell-output-stdout">
@@ -2174,6 +2185,7 @@ Distributed workers shutdown
 </div>
 
 
+</section>
 </section>
 </section>
 
