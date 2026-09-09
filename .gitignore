@@ -2,5 +2,5 @@
 **/*.quarto_ipynb
 /.sdpa_traces
 /.smollm3-profile
-modal/__pycache__/*
+modal/__pycache__/** */
 .DS_Store
