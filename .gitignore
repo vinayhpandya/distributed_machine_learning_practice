@@ -4,3 +4,5 @@
 /.smollm3-profile
 modal/__pycache__/** */
 .DS_Store
+__pycache__/** */
+flash_attention_traces/** */
