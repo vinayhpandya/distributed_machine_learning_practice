@@ -8,6 +8,10 @@ The goal of this repo is practical: understand how the two distributed-training
 strategies actually behave — memory footprint, throughput, and the failure modes
 you hit in real runs — rather than just reading about them.
 
+> 📖 **Write-up:** [Fitting a 3B Model on Two GPUs with FSDP: A Practical Walkthrough](https://vinayhpandya.github.io/posts/fsdp_training.html)
+> covers why a 3B model doesn't fit on one 40 GB GPU, how FSDP shards it, the
+> failures hit along the way, and how to read the profiler trace.
+
 ## What's here
 
 | Path | Purpose |
@@ -84,7 +88,8 @@ modal volume get profiler-traces . ./my_traces
 ```
 
 Then view with `tensorboard --logdir ./my_traces` or load the JSON in
-[ui.perfetto.dev](https://ui.perfetto.dev).
+[ui.perfetto.dev](https://ui.perfetto.dev). For a walkthrough of what the trace
+shows, see [Reading the profiler trace](https://vinayhpandya.github.io/posts/fsdp_training.html#reading-the-profiler-trace).
 
 ## Configuration knobs
 
@@ -109,10 +114,13 @@ Then view with `tensorboard --logdir ./my_traces` or load the JSON in
   much faster.
 - **Memory.** DDP keeps a full copy of weights + gradients + Adam state on *every*
   GPU (~36 GB for a 3B model). FSDP shards all three, roughly halving per-GPU
-  usage on 2 GPUs. See the FSDP blog post for the full breakdown.
+  usage on 2 GPUs. See the [memory breakdown in the blog post](https://vinayhpandya.github.io/posts/fsdp_training.html#why-the-model-doesnt-fit-where-the-memory-goes)
+  for details.
 - **FSDP version.** This repo pins `fsdp_version: 1` in the FSDP config. FSDP2's
   DTensor path throws `got mixed torch.Tensor and DTensor` on the embedding after
-  the first eval/save cycle; FSDP1 avoids it.
+  the first eval/save cycle; FSDP1 avoids it
+  ([details](https://vinayhpandya.github.io/posts/fsdp_training.html#gotcha-1-fsdp2s-dtensor-error-after-the-first-eval)).
 - **Checkpointing.** `save_strategy="no"` — periodic FSDP checkpoints overflow the
   container's ephemeral disk. Only the final model is saved and pushed. For
-  crash-resilient long runs, mount a Modal volume at `output_dir`.
+  crash-resilient long runs, mount a Modal volume at `output_dir`
+  ([details](https://vinayhpandya.github.io/posts/fsdp_training.html#gotcha-2-checkpoint-save-fills-the-disk-and-truncates)).
